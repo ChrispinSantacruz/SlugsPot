@@ -1,0 +1,985 @@
+/* Forzar que la página no genere scroll y normalizar el box-sizing */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* quitar scrollbar global */
+  box-sizing: border-box;
+}
+
+/* Fondo del juego: usar pseudo-elemento fijo para evitar scroll parallax en móviles */
+body.game-page {
+  position: relative;
+  overflow-x: hidden;
+  /* Variables para posicionamiento manual de la palanca */
+  --palanca-right: 8vw;
+  /* distancia desde el borde derecho */
+  --palanca-top: 35%;
+  /* posición vertical (50% = centro) */
+}
+
+/* Pseudo-elemento fijo que contiene el fondo. Esto evita el comportamiento de scroll/parallax
+   que algunos navegadores móviles aplican cuando se usa `background-attachment: fixed`. */
+body.game-page::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0; /* top:0; right:0; bottom:0; left:0; */
+  background-image: url('../images/backgroundplay1.png');
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  pointer-events: none;
+}
+
+/* Fallback para navegadores antiguos o contextos donde `position: fixed` no se comporta bien:
+   si es necesario, se puede forzar `background-attachment: fixed` como respaldo. */
+/* No empty @supports rules needed; `::before` fixed element works as primary solution. */
+
+/* Estilos para la palanca */
+.slot-machine {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2vh;
+  width: 100%;
+  max-width: 95vw;
+  margin: 0 auto;
+}
+
+.palanca-container {
+  position: absolute;
+  /* POSICIÓN MANUAL DE LA PALANCA - AJUSTAR ESTOS VALORES */
+  right: var(--palanca-right, 11.8vw);
+  /* distancia desde el borde derecho */
+  top: var(--palanca-top, 32%);
+  /* posición vertical (50% = centro) */
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  z-index: 10;
+  pointer-events: auto;
+  /* Asegurar que sea clickeable */
+}
+
+.palanca {
+  width: 12vw;
+  /* Tamaño ajustado para desktop */
+  height: 12vh;
+  /* Tamaño ajustado para desktop */
+  background: url('../images/palanca1.png') no-repeat center center;
+  background-size: contain;
+  transition: background-image 0.2s ease;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.palanca:hover {
+  background-image: url('../images/palanca2.png');
+  transform: scale(1.1);
+}
+
+/* Botón back personalizado */
+.btn-back {
+  background: url('../images/botonback.png') no-repeat center center;
+  background-size: contain;
+  border: none;
+  width: clamp(60px, 8vw, 120px);
+  height: clamp(30px, 4vw, 60px);
+  color: transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.btn-back:hover {
+  transform: scale(1.05);
+}
+
+/* Título del juego con logo */
+.game-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.game-title-logo {
+  width: 4vw;
+  height: 4vw;
+  background: url('../images/logo1.png') no-repeat center center;
+  background-size: contain;
+}
+
+.game-title-text {
+  display: none;
+}
+
+/* Estilos específicos del juego */
+.game-screen {
+  width: 100%;
+  max-width: 95vw;
+  margin: 0 auto;
+  background: transparent;
+  padding: 1vw 2vw 2vw 2vw;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  border: none;
+  transform: translateY(-2vh);
+  /* subir toda la pantalla del juego */
+}
+
+/* Slot Machine */
+.slot-machine {
+  background: none;
+  padding: 1.5vw;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  position: relative;
+  transform: translateY(-2vh);
+  /* subir la máquina de slots */
+  overflow: visible;
+  /* permitir que la palanca sea visible fuera del contenedor */
+}
+
+/* Estilos para el jackpot */
+.reels {
+  background: url('../images/jackpot1.png') no-repeat center center;
+  background-size: contain;
+  /* evita recortes del marco */
+  padding: clamp(8px, 2vw, 30px);
+  /* Reducido el padding interno */
+  border-radius: 2vw;
+  position: relative;
+  display: flex;
+  gap: 0vw;
+  /* Gap eliminado para usar margin negativo */
+  justify-content: center;
+  align-items: center;
+  min-height: clamp(300px, 45vh, 600px);
+  /* Ajustado para mejor proporción */
+  width: 100%;
+  max-width: 100vw; /* evitar overflow horizontal que provoca scroll */
+  box-sizing: border-box;
+  /* Ajustado para mejor proporción */
+  margin: 0 auto;
+}
+
+/* Subir los reels un poco más (usando unidades responsivas) */
+.reels {
+  transform: translateY(-8vh); /* sube aprox 8vh, se puede afinar */
+}
+
+/* Juntar los reels con margin negativo */
+.reel {
+  background: transparent !important;
+  /* Eliminado el fondo blanco/gris */
+  border-radius: 1.5vw;
+  padding: clamp(8px, 1.2vw, 20px);
+  box-shadow: none;
+  /* Eliminada la sombra interna */
+  border: none;
+  /* Eliminado el marco amarillo */
+  overflow: hidden;
+  /* que los símbolos no se salgan visualmente */
+  min-width: clamp(80px, 10vw, 200px);
+  /* Ajustado el ancho mínimo */
+  min-height: clamp(100px, 15vh, 250px);
+  max-width: 18vw;
+  /* Ajustado el ancho máximo */
+  max-height: 30vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex: 1;
+  margin: 0 -1.5vw;
+  /* Margin negativo reducido para juntar los reels */
+}
+
+
+
+.reel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: transparent;
+  /* Eliminado el efecto de brillo */
+  border-radius: 1.2vw;
+  pointer-events: none;
+}
+
+.symbol {
+  font-size: clamp(28px, 4vw, 70px) !important;
+  /* tamaño ajustado */
+  width: auto;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+  text-shadow: 0.2vw 0.2vw 0.4vw rgba(0, 0, 0, 0.5);
+  animation: symbolGlow 2s ease-in-out infinite alternate;
+  transform: translateY(3%);
+  /* Ajustado el posicionamiento */
+}
+
+@keyframes symbolGlow {
+  from {
+    text-shadow: 0.2vw 0.2vw 0.4vw rgba(0, 0, 0, 0.5);
+  }
+
+  to {
+    text-shadow: 0.2vw 0.2vw 2vw rgba(255, 215, 0, 0.8), 0.2vw 0.2vw 0.4vw rgba(0, 0, 0, 0.5);
+  }
+}
+
+.reel.spinning .symbol {
+  animation: spin 0.1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: translateY(0);
+  }
+
+  100% {
+    transform: translateY(-8vh);
+  }
+}
+
+.reel.winning {
+  animation: reelWin 1s ease-in-out;
+  border-color: #f39c12;
+  box-shadow: inset 0 0.4vw 0.8vw rgba(0, 0, 0, 0.2), 0 0.4vw 1.5vw rgba(243, 156, 18, 0.6), 0 0 3vw rgba(243, 156, 18, 0.4);
+}
+
+@keyframes reelWin {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* Botón spin con imagen personalizada */
+.spin-button {
+  background: url('../images/botongirar.png') no-repeat center center;
+  background-size: contain;
+  color: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0;
+  font-weight: bold;
+  border-radius: 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: none;
+  text-shadow: none;
+  min-width: clamp(150px, 18vw, 280px);
+  height: clamp(50px, 6vh, 100px);
+  margin-top: 2vh;
+}
+
+/* Mover el botón SPIN y la info del juego hacia arriba un 30% */
+#spinBtn,
+.spin-button {
+  transition: transform 300ms cubic-bezier(.2,.8,.2,1);
+  /* subir 30% de su propia altura del contenedor visual */
+  transform: translateY(-30%);
+}
+
+.game-info {
+  transition: transform 300ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease;
+  transform: translateY(-30%);
+  z-index: 5;
+}
+
+/* Escala para pantallas grandes */
+@media (min-width: 1400px) {
+  .reels {
+    max-width: 130vw;
+    /* Ajustado para pantallas grandes */
+    gap: 0vw;
+    /* Gap eliminado para usar margin negativo */
+    min-height: clamp(400px, 55vh, 700px);
+    /* Ajustado para pantallas grandes */
+  }
+
+  .reel {
+    min-width: clamp(120px, 15vw, 300px);
+    /* Ajustado proporcionalmente */
+    min-height: clamp(150px, 20vh, 350px);
+    margin: 0 -1.5vw;
+    /* Margin negativo para juntar los reels */
+  }
+
+  .symbol {
+    font-size: clamp(40px, 5vw, 80px) !important;
+  }
+
+  /* Palanca para desktop */
+  .palanca {
+    width: 10vw;
+    height: 10vh;
+  }
+
+  .palanca-container {
+    right: var(--palanca-right, 6vw);
+    top: var(--palanca-top, 35%);
+  }
+}
+
+/* Rebote sutil al asentarse el símbolo */
+@keyframes settleBounce {
+  0% {
+    transform: translateY(-6%);
+  }
+
+  60% {
+    transform: translateY(2%);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.symbol.settle-bounce {
+  animation: settleBounce 220ms ease-out;
+}
+
+.spin-button:hover {
+  transform: scale(1.05);
+  box-shadow: none;
+}
+
+.spin-button:active {
+  transform: translateY(0);
+  box-shadow: 0 0.4vw 1.5vw rgba(231, 76, 60, 0.4), inset 0 0.2vw 0.4vw rgba(0, 0, 0, 0.2);
+}
+
+.spin-button:disabled {
+  background: linear-gradient(45deg, #bdbdbd, #9e9e9e);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 0.4vw 1.5vw rgba(189, 189, 189, 0.4);
+}
+
+.spin-button:disabled::before {
+  display: none;
+}
+
+/* Botón de reinicio */
+.btn-secondary {
+  background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+  color: white;
+  border: none;
+  padding: 0.8vh 1.8vw;
+  font-size: 1.3vw;
+  font-weight: bold;
+  border-radius: 2vw;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 0.4vw 1.5vw rgba(149, 165, 166, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.05vw;
+  margin-top: 1vh;
+}
+
+/* Estilo específico para el botón de reinicio del juego */
+#restartBtn {
+  margin-top: 2vh;
+  display: none;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-0.2vw);
+  box-shadow: 0 0.6vw 2vw rgba(149, 165, 166, 0.6);
+}
+
+.btn-secondary:active {
+  transform: translateY(0);
+  box-shadow: 0 0.2vw 1vw rgba(149, 165, 166, 0.4);
+}
+
+/* Animaciones de resultado */
+.jackpot-animation {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.confetti {
+  position: absolute;
+  width: 1vw;
+  height: 1vw;
+  background: #f39c12;
+  animation: confetti-fall 3s linear infinite;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-100vh) rotate(0deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Efectos de partículas para giros extra */
+.free-spin-effect {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2.5vw;
+  color: #f39c12;
+  animation: freeSpinPulse 2s ease-in-out;
+  pointer-events: none;
+  z-index: 100;
+}
+
+@keyframes freeSpinPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+  }
+
+  50% {
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Área de mensajes mejorada */
+.message-area {
+  margin-top: 2vh;
+  min-height: 5vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.message {
+  padding: 1vh 2vw;
+  border-radius: 2vw;
+  color: white;
+  font-weight: bold;
+  text-align: center;
+  animation: messageSlideIn 0.5s ease;
+  box-shadow: 0 0.4vh 1.2vh rgba(0, 0, 0, 0.3);
+  text-shadow: 0.2vw 0.2vw 0.4vw rgba(0, 0, 0, 0.5);
+  max-width: 80%;
+  font-size: 1.5vw;
+}
+
+.message.win {
+  background: linear-gradient(45deg, #00b894, #00a085);
+  border: 0.2vw solid #00d4aa;
+}
+
+.message.lose {
+  background: linear-gradient(45deg, #e74c3c, #c0392b);
+  border: 0.2vw solid #ff6b6b;
+}
+
+.message.bonus {
+  background: linear-gradient(45deg, #fdcb6e, #e17055);
+  border: 0.2vw solid #ffeaa7;
+}
+
+.message.info {
+  background: linear-gradient(45deg, #74b9ff, #0984e3);
+  border: 0.2vw solid #a29bfe;
+}
+
+@keyframes messageSlideIn {
+  from {
+    transform: translateY(-2vh);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Responsive para el juego */
+@media (max-width: 1200px) {
+  .reels {
+    max-width: min(92vw, 1100px);
+    padding: clamp(12px, 3vw, 40px);
+    gap: 0vw;
+    /* Gap eliminado para usar margin negativo */
+  }
+
+  .reel {
+    min-width: 12vw;
+    min-height: 18vh;
+    margin: 0 -2vw;
+    /* Margin negativo para juntar los reels */
+  }
+
+  .palanca-container {
+    right: -4vw;
+  }
+
+  .palanca {
+    width: 5vw;
+    height: 10vh;
+  }
+}
+
+@media (max-width: 768px) {
+  .game-screen {
+    padding: 1.5vw;
+    max-width: 98vw;
+  }
+
+  .slot-machine {
+    padding: 1vw;
+    gap: 1.5vh;
+  }
+
+  .reels {
+    max-width: 94vw;
+    padding: 2.5vw;
+    gap: 0vw;
+    /* Gap eliminado para usar margin negativo */
+    min-height: 20vh;
+  }
+
+  .reel {
+    min-width: 15vw;
+    min-height: 12vh;
+    padding: 1.5vw;
+    margin: 0 -2vw;
+    /* Margin negativo para juntar los reels */
+  }
+
+  .spin-button {
+    padding: 1.2vh 2.5vw;
+    font-size: 2.5vw;
+    min-width: 25vw;
+    transform: translateY(-15%); /* menos desplazamiento en pantallas pequeñas */
+  }
+
+  .btn-secondary {
+    padding: 0.8vh 1.8vw;
+    font-size: 2vw;
+  }
+
+  .palanca-container {
+    right: -2.5vw;
+  }
+
+  .palanca {
+    width: 4vw;
+    height: 8vh;
+  }
+
+  .message {
+    font-size: 2vw;
+    padding: 0.8vh 1.5vw;
+  }
+}
+
+@media (max-width: 480px) {
+  .game-screen {
+    padding: 1vw;
+    max-width: 99vw;
+  }
+
+  .slot-machine {
+    padding: 0.8vw;
+    gap: 1vh;
+  }
+
+  .reels {
+    max-width: 96vw;
+    padding: 2vw;
+    gap: 0vw;
+    /* Gap eliminado para usar margin negativo */
+    min-height: 18vh;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .reel {
+    min-width: 20vw;
+    min-height: 10vh;
+    padding: 1vw;
+    margin: 0 -2vw;
+    /* Margin negativo para juntar los reels */
+  }
+
+  .spin-button {
+    padding: 1vh 2vw;
+    font-size: 3vw;
+    min-width: 30vw;
+  }
+
+  .btn-secondary {
+    padding: 0.6vh 1.5vw;
+    font-size: 2.5vw;
+  }
+
+  .palanca-container {
+    right: -1.8vw;
+  }
+
+  .palanca {
+    width: 3vw;
+    height: 6vh;
+  }
+
+  .message {
+    font-size: 2.5vw;
+    padding: 0.6vh 1.2vw;
+  }
+
+  .btn-back {
+    width: 8vw;
+    height: 4vw;
+  }
+
+  .game-title-logo {
+    width: 6vw;
+    height: 6vw;
+  }
+}
+
+@media (max-width: 360px) {
+  .reels {
+    max-width: 98vw;
+    padding: 1.5vw;
+    gap: 0.6vw;
+    min-height: 16vh;
+  }
+
+  .reel {
+    min-width: 25vw;
+    min-height: 8vh;
+    padding: 0.8vw;
+  }
+
+  .spin-button {
+    padding: 0.8vh 1.5vw;
+    font-size: 3.5vw;
+    min-width: 35vw;
+  }
+
+  .btn-secondary {
+    padding: 0.5vh 1.2vw;
+    font-size: 3vw;
+  }
+
+  .palanca-container {
+    right: -2vw;
+  }
+
+  .palanca {
+    width: 2.5vw;
+    height: 5vh;
+  }
+
+  .message {
+    font-size: 3vw;
+    padding: 0.5vh 1vw;
+  }
+}
+
+/* Modal mejorado */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5vw;
+  margin-bottom: 2vh;
+  padding-bottom: 1.5vh;
+  border-bottom: 0.2vw solid rgba(255, 255, 255, 0.2);
+}
+
+.modal-header .game-title-logo {
+  width: 4vw;
+  height: 4vw;
+}
+
+.modal-header h2 {
+  margin: 0;
+  color: #fff;
+  text-shadow: 0.2vw 0.2vw 0.4vw rgba(0, 0, 0, 0.8);
+  font-size: 2.5vw;
+}
+
+.modal-content {
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.7));
+  border: 0.2vw solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(2vw);
+  margin: 5vh auto;
+  padding: 3vw;
+  border-radius: 1.5vw;
+  width: 90%;
+  max-width: 60vw;
+  box-shadow: 0 2vh 4vw rgba(0, 0, 0, 0.6);
+  animation: modalSlideIn 0.3s ease;
+  position: relative;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 1.5vw;
+  justify-content: center;
+  margin-top: 2vh;
+  flex-wrap: wrap;
+}
+
+/* Ajustes adicionales para pantallas muy pequeñas */
+@media (max-height: 600px) {
+  .game-screen {
+    padding: 1vw;
+  }
+
+  .reels {
+    min-height: 15vh;
+    padding: 1.5vw;
+  }
+
+  .reel {
+    min-height: 8vh;
+  }
+
+  .spin-button {
+    margin-top: 1vh;
+    padding: 0.8vh 2vw;
+  }
+
+  .message-area {
+    margin-top: 1vh;
+    min-height: 4vh;
+  }
+}
+
+/* Tamaño de las imágenes de símbolos dentro de los carretes */
+.slot-icon {
+  width: 70%;
+  /* reducir tamaño relativo */
+  max-height: 80%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .slot-icon {
+    width: 65%;
+    max-height: 75%;
+  }
+}
+
+@media (max-width: 480px) {
+  .slot-icon {
+    width: 60%;
+    max-height: 70%;
+  }
+}
+
+.game-page .game-header {
+  display: flex;
+  justify-content: flex-start;
+  /* a la izquierda */
+  align-items: center;
+  margin-bottom: 1vh;
+  /* reducir margen inferior */
+}
+
+.game-page .game-header .btn-back {
+  position: relative;
+  left: 0;
+  top: 0;
+  transform: none;
+  margin-left: 0;
+  /* sin separación */
+}
+
+/* Ocultar el logo en el header del juego */
+.game-page .game-header .game-title-logo {
+  display: none !important;
+}
+
+/* Botón back en esquina inferior derecha */
+.game-page .btn-back {
+  position: fixed !important;
+  bottom: 2vh !important;
+  right: -7vw !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  z-index: 1000 !important;
+  width: clamp(60px, 8vw, 120px) !important;
+  height: clamp(30px, 4vw, 60px) !important;
+}
+
+/* ================= Portrait-only responsive (vertical) ================= */
+@media (max-width: 920px) and (orientation: portrait) {
+
+  /* Forzar 3 columnas 1 fila y símbolos más grandes */
+  .slot-machine {
+    gap: 1.2vh;
+  }
+
+  .reels {
+    flex-direction: row !important;
+    justify-content: center;
+    align-items: center;
+    gap: 2vw;
+    padding: 3vw;
+    min-height: 40vh;
+    max-width: 94vw;
+    background-size: contain;
+  }
+
+  .reel {
+    min-width: 26vw;
+    max-width: 28vw;
+    min-height: 22vh;
+    max-height: 26vh;
+    padding: 2vw;
+  }
+
+  .slot-icon {
+    width: 88%;
+    max-height: 88%;
+  }
+
+  .symbol {
+    font-size: 10vw !important;
+    transform: none;
+  }
+
+  /* Botón spin grande */
+  .spin-button {
+    min-width: 70vw;
+    height: 10.5vh;
+  }
+
+  /* Ocultar palanca en responsive vertical */
+  .palanca-container {
+    display: none !important;
+  }
+
+  /* Back fijo arriba-izquierda grande (juego) */
+  .game-page .game-header .btn-back {
+    position: fixed !important;
+    top: 1.5vh;
+    left: 1.5vw;
+    width: clamp(120px, 22vw, 220px);
+    height: clamp(60px, 11vw, 110px);
+    z-index: 120;
+    margin-left: 0;
+  }
+
+    /* Ajuste de tamaño y posición de la info del jugador */
+    .game-page #currentPlayer,
+    .game-page #spinsLeft,
+    .game-page #currentScore,
+    .game-page #freeSpins {
+      font-size: 9vw;
+      transform: none !important;
+    }
+    .game-page .game-info {
+      margin-top: 10vh; /* Puedes ajustar este valor para bajar la info */
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Reducir todos los spans de información (ej. freeSpins) en un 3% */
+    /* Reducir todos los spans de información (ej. freeSpins) en un 5% */
+    #currentPlayer, #spinsLeft, #currentScore, #freeSpins {
+      font-size: 0.95em; /* reduce en ~5% */
+    }
+
+    /* Forzar bajar los spans (moverlos hacia abajo un 3-6vh para separarlos de los cuadros) */
+    #currentPlayer, #spinsLeft, #currentScore, #freeSpins {
+      display: inline-block !important;
+      transform: translateY(4vh) !important; /* bajar 4vh */
+    }
+
+    /* Ocultar por completo cualquier botón back restante en CSS */
+    .btn-back {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    /* FORZAR: bajar los spans de información más (override a reglas anteriores con !important) */
+    .game-page #currentPlayer,
+    .game-page #spinsLeft,
+    .game-page #currentScore,
+    .game-page #freeSpins {
+      display: inline-block !important;
+      transform: translateY(6vh) !important; /* bajar 6vh */
+      margin-top: 0 !important;
+      font-size: 0.95em !important; /* asegurar el tamaño reducido */
+    }
+
+    /* Ajuste responsive: menos separación en pantallas pequeñas */
+    @media (max-width: 768px) {
+      .game-page #currentPlayer,
+      .game-page #spinsLeft,
+      .game-page #currentScore,
+      .game-page #freeSpins {
+        transform: translateY(3.5vh) !important;
+      }
+    }
+
+    /* Ajustes para el botón back: reducir tamaño 35%, mover arriba y más a la izquierda */
+    .game-page .game-header .btn-back,
+    .game-page .btn-back {
+      transform: none !important;
+      /* reducir tamaño en approx 35% respecto al original y usar vw/vh */
+      width: clamp(28px, 4vw, 50px) !important;
+      height: clamp(18px, 2.5vw, 36px) !important;
+      position: fixed !important;
+      top: 0.6vh !important; /* más arriba */
+      left: 0.6vw !important; /* más pegado a la izquierda */
+      right: auto !important;
+      bottom: auto !important;
+      z-index: 1400 !important;
+    }
+
+    /* En pantallas muy pequeñas, hacer el back aún más pequeño */
+    @media (max-width: 480px) {
+      .game-page .btn-back {
+        width: clamp(24px, 6.5vw, 44px) !important;
+        height: clamp(14px, 4.5vw, 30px) !important;
+        top: 0.8vh !important;
+        left: 1vw !important;
+      }
+    }
+}

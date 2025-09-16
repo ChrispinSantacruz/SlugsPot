@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - Slugs-Pot</title>
+    <link rel="icon" type="image/png" href="images/ruleta/ruleta/siete1.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="menu-page">
+    <div class="container">
+        <div class="menu-screen">
+            <div class="menu-header">
+                <h1 class="game-title">
+                    <div class="game-title-logo"></div>
+                    <span class="game-title-text">KOKOK-POT</span>
+                </h1>
+                <button id="backBtn" class="btn btn-back"></button>
+            </div>
+            
+            <div class="player-info">
+                <p>Welcome, <span id="playerNameDisplay"></span>!</p>
+            </div>
+            
+            <div class="menu-buttons">
+                <button id="playBtn" class="btn btn-primary">🎮 Play</button>
+                <button id="instructionsBtn" class="btn btn-secondary">📋 Instructions</button>
+                <button id="leaderboardBtn" class="btn btn-secondary">🏆 Leaderboard</button>
+                <button id="logoutBtn" class="btn btn-danger">🚪 Logout</button>
+            </div>
+
+            <div id="instructionsModal" class="modal">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <div class="modal-header">
+                        <div class="game-title-logo"></div>
+                        <h2>📋 Game Instructions</h2>
+                    </div>
+                    <div class="instructions">
+                        <h3>🎯 Objective:</h3>
+                        <p>Get the highest score possible in 30 spins</p>
+                        
+                        <h3>🎰 How it Works:</h3>
+                        <ul>
+                            <li><strong>Every spin always shows 3 identical symbols!</strong></li>
+                            <li>You will always win points or lose points</li>
+                            <li>No more "no result" spins!</li>
+                        </ul>
+                        
+                        <h3>🎰 Symbols and Scores:</h3>
+                        <ul>
+                            <li>3 x 7️⃣ = 300 points (Jackpot)</li>
+                            <li>3 x ⭐ = 270 points (Wild)</li>
+                            <li>3 x 💎 = 150 points (Diamond)</li>
+                            <li>3 x 🔔 = 100 points (Bell)</li>
+                            <li>3 x 🍒 = 40 points (Cherry)</li>
+                            <li>3 x 💀 = -25 points (Negative)</li>
+                            <li>3 x ☠️ = -10 points (Negative)</li>
+                        </ul>
+                        
+                        <h3>🎁 Extra Spins:</h3>
+                        <ul>
+                            <li>3 x 💎 (3 diamonds) = +1 free spin</li>
+                            <li>3 x ⭐ (3 wilds) = +2 free spins</li>
+                        </ul>
+                        
+                        <h3>📊 Game Rules:</h3>
+                        <ul>
+                            <li><strong>Every spin guarantees a result!</strong></li>
+                            <li>Always 3 identical symbols appear</li>
+                            <li>You either win points or lose points</li>
+                            <li>Maximum 10 free spins per game</li>
+                            <li>Game ends when you run out of spins</li>
+                        </ul>
+                        
+                        <h3>🎮 How to Play:</h3>
+                        <ul>
+                            <li>Click the SPIN button or pull the lever</li>
+                            <li>3 matching symbols will always appear</li>
+                            <li>Watch out for negative symbols!</li>
+                            <li>Use free spins wisely</li>
+                        </ul>
+                        
+                        <p><strong>Good luck!</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Verificar autenticación
+        if (!localStorage.getItem('currentUser')) {
+            window.location.href = 'login.html';
+        }
+
+        // Mostrar nombre del jugador
+        document.getElementById('playerNameDisplay').textContent = localStorage.getItem('currentUser');
+
+        // Event listeners
+        document.getElementById('backBtn').addEventListener('click', () => {
+            window.location.href = 'login.html';
+        });
+
+        document.getElementById('playBtn').addEventListener('click', () => {
+            window.location.href = 'game.html';
+        });
+
+        document.getElementById('leaderboardBtn').addEventListener('click', () => {
+            window.location.href = 'leaderboard.html';
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            logout();
+        });
+
+        // Modal de instrucciones
+        const modal = document.getElementById('instructionsModal');
+        const instructionsBtn = document.getElementById('instructionsBtn');
+        const closeBtn = document.querySelector('.close');
+
+        instructionsBtn.addEventListener('click', () => {
+            modal.style.display = 'block';
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
