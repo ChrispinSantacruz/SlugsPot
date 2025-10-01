@@ -32,7 +32,8 @@ app.use((req, res, next) => {
 
 app.use(express.json())
 
-const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/kokokpot'
+const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI || 'mongodb://localhost:27017/kokokpot'
+console.log('🔗 Connecting to MongoDB:', mongoUri ? 'URI found' : 'No URI found')
 await mongoose.connect(mongoUri)
 
 const ScoreSchema = new mongoose.Schema({

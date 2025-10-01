@@ -1,8 +1,14 @@
 {
-  "name": "my-v0-project",
+  "name": "slugspot-app",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "echo 'no build script'"
+    "build": "npm install --prefix server",
+    "start": "cd server && npm start",
+    "dev": "cd server && npm run dev"
+  },
+  "engines": {
+    "node": ">=16.0.0"
   }
 }
